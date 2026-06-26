@@ -8,11 +8,10 @@ const Storage = (() => {
 
   const DEFAULTS = {
     rssFeeds: [
-      'https://hnrss.org/frontpage',
-      'https://sspai.com/feed',
+      'https://www.youtube.com/feeds/videos.xml?channel_id=UCjuNibFJ21MiSNpu8LZyV4w',
     ],
     todos: [
-      { id: 1, text: '试试 Daily Tab 的项目功能', date: '', done: false },
+      { id: 1, text: '试试 Daily Tab 的项目功能', date: '2026-06-25', done: false },
     ],
     widgetEnabled: {
       todo: true,
@@ -29,7 +28,7 @@ const Storage = (() => {
   function get(key) {
     try {
       const raw = localStorage.getItem(_key(key));
-      if (raw === null || raw === undefined) return DEFAULTS[key];
+      if (raw === null) return DEFAULTS[key];
       return JSON.parse(raw);
     } catch {
       return DEFAULTS[key];

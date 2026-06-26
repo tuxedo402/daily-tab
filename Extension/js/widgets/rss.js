@@ -47,8 +47,8 @@ const RSSWidget = (() => {
 
   function renderError(msg) {
     container.innerHTML = `
-      <div class="card-header">Follow</div>
-      <div class="empty-state">加载失败<br><small>${escapeHtml(msg)}</small></div>
+      <div class="card-header">Follow <span style="font-weight:400;font-size:0.75rem;color:red">错误</span></div>
+      <div class="empty-state">${escapeHtml(msg)}</div>
     `;
   }
 
@@ -103,16 +103,33 @@ const RSSWidget = (() => {
         feeds.map(feed => Utils.fetchRSS(feed))
       );
 
-      const allItems = [];
+      const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+      // 按源分组，每个源取最新三条，过滤超过一周的
+      const bySource = new Map();
       results.forEach((result) => {
         if (result.status === 'fulfilled') {
-          allItems.push(...result.value);
+          result.value.forEach(item => {
+            if (!item.pubDate) return;
+            const key = item.source;
+            const pubDate = new Date(item.pubDate).getTime();
+            if (isNaN(pubDate) || pubDate < weekAgo) return;
+            if (!bySource.has(key)) bySource.set(key, []);
+            bySource.get(key).push(item);
+          });
         }
       });
 
-      allItems.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-      render(allItems);
-      Storage.set('rssCache', { items: allItems, ts: Date.now() });
+      // 每个源取最新三条，合并排序
+      const items = [];
+      for (const [, sourceItems] of bySource) {
+        sourceItems.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+        items.push(...sourceItems.slice(0, 3));
+      }
+      items.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+
+      render(items);
+      Storage.set('rssCache', { items, ts: Date.now() });
     } catch (err) {
       const cache = Storage.get('rssCache');
       if (cache && cache.items) {

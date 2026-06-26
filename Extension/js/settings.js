@@ -81,11 +81,6 @@ const Settings = (() => {
     html += `
         </ul>
         <div class="add-url-row">
-          <span class="add-url-label">bilibili</span>
-          <input type="url" id="rss-new-url" placeholder="https://example.com/feed.xml" value="https://rss-worker.ID.workers.dev/rss/bilibili/user/video/" />
-          <button class="btn btn-secondary" id="rss-add-btn">+ 添加</button>
-        </div>
-        <div class="add-url-row">
           <span class="add-url-label">YouTube</span>
           <input type="url" id="yt-new-url" placeholder="https://example.com/feed.xml" value="https://www.youtube.com/feeds/videos.xml?channel_id=" />
           <button class="btn btn-secondary" id="yt-add-btn">+ 添加</button>
@@ -94,16 +89,6 @@ const Settings = (() => {
     `;
 
     body.innerHTML = html;
-
-    // --- 绑定 B站事件 ---
-    const rssAddBtn = body.querySelector('#rss-add-btn');
-    const rssNewUrl = body.querySelector('#rss-new-url');
-    rssAddBtn.addEventListener('click', () => {
-      const val = rssNewUrl.value.trim();
-      if (!val) return;
-      addFeedItem(val);
-      rssNewUrl.value = '';
-    });
 
     // --- 绑定 YouTube 事件 ---
     const ytAddBtn = body.querySelector('#yt-add-btn');

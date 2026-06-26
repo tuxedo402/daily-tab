@@ -83,7 +83,7 @@ const TodoWidget = (() => {
       render();
     };
     input.addEventListener('blur', save);
-    input.addEventListener('change', save);
+    input.addEventListener('change', () => { save(); input.blur(); });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { input.blur(); }
     });
@@ -93,10 +93,10 @@ const TodoWidget = (() => {
     const todos = Storage.get('todos');
 
     const sortByDate = (a, b) => {
-      if (!a.date && !b.date) return 0;
+      if (!a.date && !b.date) return a.id - b.id;
       if (!a.date) return 1;
       if (!b.date) return -1;
-      return a.date.localeCompare(b.date);
+      return a.date.localeCompare(b.date) || a.id - b.id;
     };
 
     const activeTodos = todos.filter(t => !t.done).sort(sortByDate);
@@ -161,6 +161,7 @@ const TodoWidget = (() => {
         dateTag.textContent = '';
         dateTag.classList.remove('visible');
       }
+      dateInput.blur();
     });
 
     const addTodo = () => {
